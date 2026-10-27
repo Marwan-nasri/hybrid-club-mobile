@@ -1,4 +1,24 @@
-import type { BodyZone } from './programGenerator';
+import type { BodyZone, GoalType } from './programGenerator';
+
+/**
+ * Les objectifs tels qu'on les montre. Distincts de `LIBELLE_OBJECTIF`
+ * (programGenerator.ts), qui nomme la valeur interne et alimente
+ * `programs.nom` en base : aucun nom de compétition en façade.
+ */
+export const OBJECTIF: Record<GoalType, string> = {
+  hyrox: 'Hybride',
+  marathon_muscu: 'Marathon & muscu',
+  recomposition: 'Recomposition',
+  performance: 'Performance',
+};
+
+/**
+ * Le nom du bloc à l'écran. Dérivé de l'objectif et de la durée, jamais lu
+ * dans `programs.nom` : les lignes déjà insérées portent « Bloc Hyrox — 12
+ * semaines » et aucune migration ne les réécrira.
+ */
+export const nomBloc = (objectif: GoalType, dureeSemaines: number): string =>
+  `Bloc ${OBJECTIF[objectif]} — ${dureeSemaines} semaines`;
 
 /**
  * Les zones déclarées en limitation, telles qu'on les adresse à l'utilisateur :

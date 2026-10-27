@@ -6,7 +6,11 @@ import type { Option } from '@/components/quiz/ChoixSimple';
 import type { GoalType } from '@/lib/programGenerator';
 
 const OPTIONS: Option<GoalType>[] = [
-  { valeur: 'hyrox', titre: 'Hyrox', description: 'Force fonctionnelle + running dégradé' },
+  {
+    valeur: 'hyrox',
+    titre: 'Compétition hybride',
+    description: 'Force fonctionnelle + course enchaînée',
+  },
   {
     valeur: 'marathon_muscu',
     titre: 'Marathon + musculation',

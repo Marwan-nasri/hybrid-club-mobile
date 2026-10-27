@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatBlock } from '@/components/ui/StatBlock';
 import { NOM_EXERCICE } from '@/lib/catalogue';
-import { listeZones } from '@/lib/libelles';
+import { listeZones, nomBloc } from '@/lib/libelles';
 import { genererProgramme } from '@/lib/programme';
 import { estComplet, lireProfil } from '@/lib/profilOnboarding';
 
@@ -113,7 +113,9 @@ export default function RevealScreen() {
           <Text className="mt-4 text-sm font-medium uppercase tracking-wide text-accent">
             Ton plan est prêt
           </Text>
-          <Text className="mt-2 text-3xl font-bold text-text-primary">{programme.program.nom}</Text>
+          <Text className="mt-2 text-3xl font-bold text-text-primary">
+            {nomBloc(programme.program.objectif, programme.program.duree_semaines)}
+          </Text>
           <Text className="mt-3 text-xl text-text-secondary">{description(profil)}</Text>
 
           <View className="mt-6 flex-row gap-3">

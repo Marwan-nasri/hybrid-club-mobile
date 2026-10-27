@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { URL_CGU, URL_CONFIDENTIALITE } from '@/constants/legal';
-import { listeZones } from '@/lib/libelles';
+import { listeZones, nomBloc } from '@/lib/libelles';
 import { estComplet, lireProfil } from '@/lib/profilOnboarding';
 import { genererProgramme } from '@/lib/programme';
 import { acheter, chargerOffres, restaurer, type Offres } from '@/lib/purchases';
@@ -135,7 +135,8 @@ export default function PaywallScreen() {
         <ScrollView className="px-5" contentContainerClassName="pb-44">
           <Text className="text-3xl font-bold text-text-primary">Ton bloc est construit.</Text>
           <Text className="mt-3 text-xl text-text-secondary">
-            {programme.program.nom} · {programme.program.jours_par_semaine} séances par semaine.
+            {nomBloc(programme.program.objectif, programme.program.duree_semaines)} ·{' '}
+            {programme.program.jours_par_semaine} séances par semaine.
           </Text>
 
           <View className="mt-8 gap-5">

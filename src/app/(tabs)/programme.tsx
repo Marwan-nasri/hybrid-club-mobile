@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Sheet } from '@/components/ui/Sheet';
+import { nomBloc } from '@/lib/libelles';
 import { phaseDeSemaine } from '@/lib/programme';
 import { chargerBloc, chargerSemaineBloc } from '@/lib/seances';
 
@@ -26,7 +27,9 @@ function Entete({ bloc }: { bloc: BlocProgramme }) {
 
   return (
     <>
-      <Text className="text-3xl font-bold text-text-primary">{bloc.nom}</Text>
+      <Text className="text-3xl font-bold text-text-primary">
+        {nomBloc(bloc.objectif, bloc.duree_semaines)}
+      </Text>
 
       <Card className="mt-6">
         <View className="flex-row items-baseline justify-between">

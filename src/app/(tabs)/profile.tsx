@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { DesignColors } from '@/constants/theme';
 import { chargerProfil, formatPoids, majPreferences } from '@/lib/profil';
-import { LIBELLE_OBJECTIF } from '@/lib/programGenerator';
+import { OBJECTIF, nomBloc } from '@/lib/libelles';
 import { delierCompte, statutAbonnement } from '@/lib/purchases';
 import { oublierSeancesLocales, synchroniser } from '@/lib/seanceLive';
 import { chargerBloc } from '@/lib/seances';
@@ -81,7 +81,7 @@ function CarteProgramme({ etat }: { etat: EtatBloc }) {
     bloc.hors_bloc
       ? `Bloc de ${bloc.duree_semaines} semaines terminé`
       : `Semaine ${bloc.semaine_courante} / ${bloc.duree_semaines}`,
-    bloc.objectif ? `objectif ${LIBELLE_OBJECTIF[bloc.objectif]}` : null,
+    bloc.objectif ? `objectif ${OBJECTIF[bloc.objectif]}` : null,
   ].filter(Boolean);
 
   return (
@@ -89,7 +89,9 @@ function CarteProgramme({ etat }: { etat: EtatBloc }) {
       <Text className="text-sm font-medium uppercase tracking-wide text-text-tertiary">
         Programme en cours
       </Text>
-      <Text className="mt-2 text-xl font-semibold text-text-primary">{bloc.nom}</Text>
+      <Text className="mt-2 text-xl font-semibold text-text-primary">
+        {nomBloc(bloc.objectif, bloc.duree_semaines)}
+      </Text>
       <Text className="mt-1 text-base text-text-secondary">{detail.join(' · ')}</Text>
     </Card>
   );
