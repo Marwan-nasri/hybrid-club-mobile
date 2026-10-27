@@ -33,7 +33,7 @@ export default function Temps5kScreen() {
       aide="Ton meilleur effort récent, même approximatif. C'est ce qui cale les allures de tes séances de course."
       position={position}
       total={total}
-      legende="Les allures se réajusteront sur tes premières sorties.">
+      legende="Une estimation suffit.">
       <View className="flex-row gap-3">
         <View className="flex-1">
           <Input

@@ -8,22 +8,13 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatBlock } from '@/components/ui/StatBlock';
 import { NOM_EXERCICE } from '@/lib/catalogue';
+import { listeZones } from '@/lib/libelles';
 import { genererProgramme } from '@/lib/programme';
 import { estComplet, lireProfil } from '@/lib/profilOnboarding';
 
 import type { BodyZone, GeneratedSession, GeneratorProfile } from '@/lib/programGenerator';
 
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-
-const ZONES: Record<BodyZone, string> = {
-  epaule: 'ton épaule',
-  coude: 'ton coude',
-  poignet: 'ton poignet',
-  dos_bas: 'ton bas du dos',
-  hanche: 'ta hanche',
-  genou: 'ton genou',
-  cheville: 'ta cheville',
-};
 
 /** Résumé d'une séance : « Squat barre 4×6 · Soulevé de terre roumain 3×8 ». */
 function resumeSeance(session: GeneratedSession): string {
@@ -53,7 +44,7 @@ function alerte(session: GeneratedSession) {
   if (zones.length === 0) return null;
 
   const n = session.blocks.filter((b) => b.contre_indication).length;
-  const libelle = zones.map((z) => ZONES[z as BodyZone]).join(' et ');
+  const libelle = listeZones(zones as BodyZone[]);
   return (
     <Text className="mt-1 text-xs text-warning">
       {n === 1 ? '1 mouvement sollicite' : `${n} mouvements sollicitent`} {libelle} — à adapter.
@@ -81,7 +72,7 @@ function description(profile: GeneratorProfile): string {
   const base = profile.squat_1rm
     ? 'Construit sur les charges que tu as déclarées'
     : 'Construit sur ton niveau déclaré';
-  const zones = profile.limitations.map((z) => ZONES[z]).join(' et ');
+  const zones = listeZones(profile.limitations);
   return zones ? `${base} et adapté à ${zones}.` : `${base}.`;
 }
 

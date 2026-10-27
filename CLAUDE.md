@@ -144,6 +144,15 @@ Le catalogue d'exercices est **embarqué dans l'app**, pas lu en base : le revea
 5. **Pas de dépendance ajoutée sans validation.** Proposer, expliquer pourquoi, attendre l'accord.
 
 ## Chantiers ouverts
+
+### Bloquant avant soumission App Store
+- Remplacer `URL_CONFIDENTIALITE` (`src/constants/legal.ts`) par l'URL réelle de
+  la politique de confidentialité, sinon rejet App Store. Valeur actuelle :
+  `À_REMPLACER` — le lien du paywall échoue proprement (message, pas crash) tant
+  que ce n'est pas fait. `URL_CGU` pointe sur l'EULA standard d'Apple, elle est
+  valide en l'état.
+
+### Reste
 - Profondeur table de substitution : 28 trous restants (épaule 9, dos_bas 7, 
   genou 6). Nécessite d'élargir le catalogue, pas seulement d'ajouter des 
   lignes — certains manques sont structurels (aucun squat sans genou hors 

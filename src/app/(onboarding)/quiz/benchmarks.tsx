@@ -89,10 +89,9 @@ export default function BenchmarksScreen() {
   return (
     <EcranQuestion
       question="Tes charges actuelles"
-      aide="Ton 1RM estimé, ou ta meilleure série récente. On ajustera dès la première séance."
+      aide="Ton 1RM estimé, ou ta meilleure série récente. C'est ce qui cale les charges de tes séances."
       position={position}
-      total={total}
-      legende="Une séance de calibration remplacera cette étape.">
+      total={total}>
       <View className="gap-3">
         {LIFTS.map(({ cle, nom }) => (
           <Card

@@ -1,25 +1,35 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { URL_CGU, URL_CONFIDENTIALITE } from '@/constants/legal';
+import { listeZones } from '@/lib/libelles';
+import { estComplet, lireProfil } from '@/lib/profilOnboarding';
+import { genererProgramme } from '@/lib/programme';
 import { acheter, chargerOffres, restaurer, type Offres } from '@/lib/purchases';
+
+import type { GeneratorProfile } from '@/lib/programGenerator';
 
 type Offre = 'annuel' | 'mensuel';
 
-const PLAN = {
-  nom: 'Bloc Hyrox — Base 1',
-  duree_semaines: 12,
-  frequence_hebdo: 5,
-};
-
-const ARGUMENTS = [
-  'Chaque semaine est réécrite selon ce que tu as réellement soulevé et couru.',
-  "Force et endurance planifiées ensemble — l'une ne mange plus l'autre.",
-  'Ton épaule droite est prise en compte sans réduire le volume total.',
-];
+/**
+ * Les trois arguments de la maquette A7, dont le dernier dépend du profil.
+ * Tout ce qui est affiché ici doit être vrai du programme réellement généré :
+ * le bloc n'est construit qu'une fois, il ne se réécrit pas ensuite.
+ */
+function points(profil: GeneratorProfile): string[] {
+  const zones = listeZones(profil.limitations);
+  return [
+    'Construit sur ton niveau, ton matériel et tes jours disponibles.',
+    "Force et endurance planifiées ensemble — l'une ne mange plus l'autre.",
+    zones
+      ? `Le programme tient compte de ${zones}, sans réduire le volume total.`
+      : 'Séances, séries et charges détaillées de la semaine 1 à la 12.',
+  ];
+}
 
 const MOIS = [
   'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
@@ -41,6 +51,7 @@ function LienDiscret({ label, onPress }: { label: string; onPress: () => void })
 }
 
 export default function PaywallScreen() {
+  const [profil, setProfil] = useState<GeneratorProfile | null>(null);
   const [offre, setOffre] = useState<Offre>('annuel');
   const [offres, setOffres] = useState<Offres>({ annuel: null, mensuel: null });
   const [enCours, setEnCours] = useState(false);
@@ -53,6 +64,17 @@ export default function PaywallScreen() {
   // ceux de l'App Store dès que les produits existeront.
   useEffect(() => {
     chargerOffres().then(setOffres).catch(() => {});
+  }, []);
+
+  // Même lecture que le reveal : le profil du quiz est la seule source, et le
+  // moteur étant déterministe, le bloc affiché ici est celui qu'on a montré en
+  // A6 puis celui qui sera inséré après la création de compte.
+  //
+  // ponytail: y arriver sans profil renvoie au quiz, comme en A6. Le jour où
+  // un abonné expiré doit revoir ce paywall depuis les onglets, son profil
+  // d'onboarding aura été effacé — il faudra alors lire `programs`.
+  useEffect(() => {
+    lireProfil().then((p) => (estComplet(p) ? setProfil(p) : router.replace('/accroche')));
   }, []);
 
   const valider = async () => {
@@ -92,6 +114,17 @@ export default function PaywallScreen() {
     }
   };
 
+  // Les liens légaux ne doivent jamais faire tomber l'écran d'achat :
+  // l'URL de confidentialité est encore un marqueur, openURL la rejette.
+  const ouvrir = (url: string) =>
+    Linking.openURL(url).catch(() =>
+      setErreur("Impossible d'ouvrir ce lien pour le moment."),
+    );
+
+  if (!profil) return <View className="flex-1 bg-background" />;
+
+  const programme = genererProgramme(profil);
+
   return (
     <View className="flex-1 bg-background">
       <SafeAreaView className="flex-1" edges={['top']}>
@@ -100,16 +133,13 @@ export default function PaywallScreen() {
         </View>
 
         <ScrollView className="px-5" contentContainerClassName="pb-44">
-          <Text className="text-3xl font-bold text-text-primary">
-            Ton bloc de {PLAN.duree_semaines} semaines est construit.
-          </Text>
+          <Text className="text-3xl font-bold text-text-primary">Ton bloc est construit.</Text>
           <Text className="mt-3 text-xl text-text-secondary">
-            {PLAN.nom} · {PLAN.frequence_hebdo} séances par semaine, recalculées à partir de tes
-            charges réelles.
+            {programme.program.nom} · {programme.program.jours_par_semaine} séances par semaine.
           </Text>
 
           <View className="mt-8 gap-5">
-            {ARGUMENTS.map((a) => (
+            {points(profil).map((a) => (
               <View key={a} className="flex-row">
                 <View className="mr-4 mt-1 h-6 w-6 rounded-pill border border-accent" />
                 <Text className="flex-1 text-base text-text-primary">{a}</Text>
@@ -209,8 +239,8 @@ export default function PaywallScreen() {
           </Text>
           <View className="mt-1 flex-row justify-center">
             <LienDiscret label="Restaurer les achats" onPress={restaurerAchats} />
-            <LienDiscret label="CGU" onPress={() => {}} />
-            <LienDiscret label="Confidentialité" onPress={() => {}} />
+            <LienDiscret label="CGU" onPress={() => ouvrir(URL_CGU)} />
+            <LienDiscret label="Confidentialité" onPress={() => ouvrir(URL_CONFIDENTIALITE)} />
           </View>
         </SafeAreaView>
       </View>

@@ -37,8 +37,8 @@ export default function AccrocheScreen() {
             Fort et endurant.{'\n'}Sans choisir.
           </Text>
           <Text className="mt-3 text-base text-text-secondary">
-            Un bloc de 12 semaines qui planifie ta force et ton cardio ensemble, et se recalcule sur
-            tes vraies performances.
+            Un bloc de 12 semaines qui planifie ta force et ton cardio ensemble, selon ton niveau
+            et ton matériel.
           </Text>
 
           <View className="mt-8 gap-2">
