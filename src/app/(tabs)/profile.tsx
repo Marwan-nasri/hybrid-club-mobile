@@ -1,17 +1,26 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Sheet } from '@/components/ui/Sheet';
 import { DesignColors } from '@/constants/theme';
+import { deconnecter, supprimerCompte } from '@/lib/compte';
 import { chargerProfil, formatPoids, majPreferences } from '@/lib/profil';
 import { OBJECTIF, nomBloc } from '@/lib/libelles';
-import { delierCompte, statutAbonnement } from '@/lib/purchases';
-import { oublierSeancesLocales, synchroniser } from '@/lib/seanceLive';
+import { statutAbonnement } from '@/lib/purchases';
 import { chargerBloc } from '@/lib/seances';
-import { supabase } from '@/lib/supabase';
 
 import type { ProfilUtilisateur, UnitePoids } from '@/lib/profil';
 import type { StatutAbonnement } from '@/lib/purchases';
@@ -187,6 +196,9 @@ export default function ProfilScreen() {
   const [bloc, setBloc] = useState<EtatBloc | null>(null);
   const [abonnement, setAbonnement] = useState<StatutAbonnement | 'indisponible' | null>(null);
   const [erreur, setErreur] = useState(false);
+  const [feuilleSuppression, setFeuilleSuppression] = useState(false);
+  const [suppression, setSuppression] = useState(false);
+  const [echecSuppression, setEchecSuppression] = useState<string | null>(null);
 
   const charger = useCallback(async () => {
     setErreur(false);
@@ -239,31 +251,44 @@ export default function ProfilScreen() {
     [profil],
   );
 
-  const deconnecter = useCallback(async () => {
-    // Dernière tentative de pousser ce qui attend, tant qu'on est encore sous
-    // la bonne session — sinon la purge qui suit perdrait une séance jouée
-    // hors ligne. `synchroniser` ne rejette jamais et ne fait rien s'il n'y a
-    // rien à pousser.
-    await synchroniser();
-
-    // Puis on efface : ces clés ne portent aucun utilisateur, et le compte
-    // suivant sur l'appareil se les approprierait. On n'attrape pas l'échec —
-    // se déconnecter sans avoir purgé, c'est exactement la fuite qu'on évite.
-    await oublierSeancesLocales();
-
-    // RevenueCat avant Supabase : détacher l'identité demande le réseau, et il
-    // vaut mieux le tenter tant que la session est encore valide.
-    //
-    // L'échec ne bloque pas la déconnexion — rester coincé dans l'app serait
-    // pire que la fenêtre de fuite, que `lierCompte` referme de toute façon à
-    // la prochaine création de compte.
-    try {
-      await delierCompte();
-    } catch {
-      // best-effort
-    }
-    await supabase.auth.signOut();
+  const sortir = useCallback(async () => {
+    await deconnecter();
     router.replace('/accroche');
+  }, []);
+
+  /**
+   * Seconde confirmation, après la feuille : l'alerte native porte le rouge
+   * destructif d'iOS et son « Annuler » système. Rien à construire, et le
+   * geste est celui que l'utilisateur connaît déjà.
+   */
+  const confirmerSuppression = useCallback(() => {
+    Alert.alert(
+      'Supprimer définitivement ?',
+      'Ton programme, tes séances et tout ton historique seront effacés. Cette action est irréversible.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Supprimer définitivement',
+          style: 'destructive',
+          onPress: async () => {
+            setSuppression(true);
+            setEchecSuppression(null);
+            try {
+              await supprimerCompte();
+              router.replace('/accroche');
+            } catch {
+              // La feuille reste ouverte et l'utilisateur reste connecté :
+              // rien n'a été purgé, il peut réessayer.
+              setEchecSuppression(
+                "La suppression n'a pas abouti. Vérifie ta connexion et réessaie.",
+              );
+            } finally {
+              setSuppression(false);
+            }
+          },
+        },
+      ],
+    );
   }, []);
 
   if (erreur) {
@@ -323,10 +348,66 @@ export default function ProfilScreen() {
           </Card>
 
           <View className="mt-8">
-            <Button label="Se déconnecter" variant="secondary" onPress={deconnecter} />
+            <Button label="Se déconnecter" variant="secondary" onPress={sortir} />
           </View>
+
+          {/* Volontairement discret : la couleur d'avertissement est réservée
+              aux contre-indications. Ce qui protège ici, c'est la double
+              confirmation, pas la teinte du libellé. */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setEchecSuppression(null);
+              setFeuilleSuppression(true);
+            }}
+            className="mt-8 items-center py-4 active:opacity-60">
+            <Text className="text-sm text-text-tertiary">Supprimer mon compte</Text>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
+
+      <Sheet
+        visible={feuilleSuppression}
+        onClose={() => {
+          if (!suppression) setFeuilleSuppression(false);
+        }}
+        title="Supprimer ton compte ?">
+        <Text className="text-base text-text-primary">
+          Ton programme, tes séances enregistrées, tes charges et tout ton historique seront
+          supprimés définitivement. Rien ne pourra être récupéré.
+        </Text>
+
+        <Text className="mt-4 text-base text-text-secondary">
+          Ton abonnement n'est pas annulé pour autant : il se gère depuis ton compte Apple.
+        </Text>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => Linking.openURL(URL_ABONNEMENTS).catch(() => {})}
+          className="mt-2 py-2 active:opacity-60">
+          <Text className="text-base text-text-primary underline">Gérer mon abonnement</Text>
+        </Pressable>
+
+        {echecSuppression ? (
+          <View className="mt-4 rounded-card border border-border bg-surface p-4">
+            <Text className="text-base text-text-primary">{echecSuppression}</Text>
+          </View>
+        ) : null}
+
+        <View className="mt-6 gap-2">
+          <Button
+            label={suppression ? 'Suppression…' : 'Supprimer définitivement'}
+            variant="secondary"
+            disabled={suppression}
+            onPress={confirmerSuppression}
+          />
+          <Button
+            label="Annuler"
+            variant="ghost"
+            disabled={suppression}
+            onPress={() => setFeuilleSuppression(false)}
+          />
+        </View>
+      </Sheet>
     </View>
   );
 }

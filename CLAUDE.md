@@ -153,6 +153,11 @@ Le catalogue d'exercices est **embarqué dans l'app**, pas lu en base : le revea
   valide en l'état.
 
 ### Reste
+- RevenueCat conserve le profil abonné après une suppression de compte.
+  `delierCompte()` ne détache que l'identité locale : rien n'est purgé côté
+  RevenueCat. La guideline App Store 5.1.1(v) ne l'exige pas (elle vise le
+  compte dans l'app, traité par l'Edge Function `supprimer-compte`), mais une
+  demande RGPD imposera de passer par leur API de suppression de sujet.
 - Profondeur table de substitution : 28 trous restants (épaule 9, dos_bas 7, 
   genou 6). Nécessite d'élargir le catalogue, pas seulement d'ajouter des 
   lignes — certains manques sont structurels (aucun squat sans genou hors 
