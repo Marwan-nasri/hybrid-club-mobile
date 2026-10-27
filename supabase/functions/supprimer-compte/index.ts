@@ -45,7 +45,8 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
   });
 
-  const { data, error } = await appelant.auth.getUser();
+  const jeton = authorization.replace(/^Bearer\s+/i, '');
+  const { data, error } = await appelant.auth.getUser(jeton);
   if (error || !data.user) {
     return json({ erreur: 'Session invalide.' }, 401);
   }
