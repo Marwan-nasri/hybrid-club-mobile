@@ -7,19 +7,10 @@ import { AppState } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { synchroniser } from '@/lib/seanceLive';
-import { supabase } from '@/lib/supabase';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  useEffect(() => {
-    supabase.from('exercises').select('nom').limit(3)
-      .then(({ data, error }) => {
-        if (error) console.error('Erreur Supabase:', error);
-        else console.log('Connexion OK:', data);
-      });
-  }, []);
-
   // Les séances laissées par un lancement précédent, et celles qui attendent
   // pendant que l'app est en arrière-plan. `synchroniser` ne rejette jamais et
   // ne fait rien s'il n'y a rien à pousser.
