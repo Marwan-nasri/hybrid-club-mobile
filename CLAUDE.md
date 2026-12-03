@@ -146,11 +146,12 @@ Le catalogue d'exercices est **embarqué dans l'app**, pas lu en base : le revea
 ## Chantiers ouverts
 
 ### Bloquant avant soumission App Store
-- Remplacer `URL_CONFIDENTIALITE` (`src/constants/legal.ts`) par l'URL réelle de
-  la politique de confidentialité, sinon rejet App Store. Valeur actuelle :
-  `À_REMPLACER` — le lien du paywall échoue proprement (message, pas crash) tant
-  que ce n'est pas fait. `URL_CGU` pointe sur l'EULA standard d'Apple, elle est
-  valide en l'état.
+Rien d'ouvert. `URL_CONFIDENTIALITE` (`src/constants/legal.ts`) pointe sur
+https://www.hybridclub.fr/confidentialite depuis le 2026-12-03 — la page doit
+rester en ligne. `URL_CGU` pointe sur l'EULA standard d'Apple.
+`ios.infoPlist.ITSAppUsesNonExemptEncryption` vaut `false` dans `app.json`
+(HTTPS standard d'iOS uniquement) : pas de question de conformité au chiffrement
+à chaque build.
 
 ### Reste
 - RevenueCat conserve le profil abonné après une suppression de compte.

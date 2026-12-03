@@ -8,9 +8,12 @@
     "scheme": "hybridclub",
     "userInterfaceStyle": "dark",
     "ios": {
-  "icon": "./assets/images/icon.png",
-  "bundleIdentifier": "com.hybridclub.app",
-  "usesAppleSignIn": true
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.hybridclub.app",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
