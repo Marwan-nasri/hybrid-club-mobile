@@ -233,6 +233,17 @@ rester en ligne. `URL_CGU` pointe sur l'EULA standard d'Apple.
   décider quoi faire du programme en cours (le laisser tel quel, ou régénérer —
   ce qui rejoint le chantier fin de cycle / `program_cycles`).
 
+- Barre d'onglets : libellés décalés vers le bas et tronqués (« Progra… »,
+  « Progres… ») au premier affichage. Bug de NativeTabs
+  (`expo-router/unstable-native-tabs`, react-native-screens 4.26), pas de
+  notre code : `app-tabs.tsx` ne passe que `sf="…"` et une couleur de libellé
+  sélectionné, ni police, ni taille, ni décalage. Reproduit le 2026-12-03 sur
+  iOS 26.5 : les onglets en SF Symbol sont mal placés tant qu'ils n'ont jamais
+  été sélectionnés, puis restent corrects une fois sélectionnés, même
+  désélectionnés ensuite. L'onglet Aujourd'hui (icône PNG) s'affiche toujours
+  bien. Contournement à tester : passer les 4 onglets en icônes PNG
+  (`src`, `renderingMode="template"`, comme Aujourd'hui). Sinon, ouvrir un
+  rapport de bug chez Expo.
 - Notifications : `profiles.notifications_actives` est lu et écrit par l'onglet
   Profil, mais rien ne planifie de notification. Ni `expo-notifications`, ni
   demande de permission, ni programmation des rappels de séance. La préférence
