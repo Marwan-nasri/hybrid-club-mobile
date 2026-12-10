@@ -241,8 +241,8 @@ export default function PaywallScreen() {
 
           <Text className="mt-6 text-xs text-text-tertiary">
             {annuel
-              ? `Essai gratuit jusqu'au ${finEssai()}. Sans annulation 24 h avant, l'abonnement annuel à 89,99 € se renouvelle automatiquement. Résiliable à tout moment depuis les réglages de ton compte Apple.`
-              : "L'abonnement mensuel à 14,99 € se renouvelle automatiquement chaque mois. Pas d'essai gratuit sur cette formule. Résiliable à tout moment depuis les réglages de ton compte Apple."}
+              ? `Essai gratuit jusqu'au ${finEssai()}. Sans annulation 24 h avant, l'abonnement annuel à ${offres.annuel?.product.priceString ?? '89,99 €'} se renouvelle automatiquement. Résiliable à tout moment depuis les réglages de ton compte Apple.`
+              : `L'abonnement mensuel à ${offres.mensuel?.product.priceString ?? '14,99 €'} se renouvelle automatiquement chaque mois. Pas d'essai gratuit sur cette formule. Résiliable à tout moment depuis les réglages de ton compte Apple.`}
           </Text>
         </ScrollView>
       </SafeAreaView>
