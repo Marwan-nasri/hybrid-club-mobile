@@ -22,8 +22,8 @@ import Purchases, {
 export const ENTITLEMENT = 'premium';
 
 // `configure` est synchrone et ne joint pas le réseau : le coût à l'import est
-// nul. Ce module n'est importé que par le paywall, donc rien ne démarre tant
-// que l'utilisateur n'y arrive pas.
+// nul. La garde de lancement (`acces.ts`) l'importe, RevenueCat est donc
+// configuré dès le démarrage.
 Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.ERROR);
 Purchases.configure({ apiKey: process.env.EXPO_PUBLIC_REVENUECAT_API_KEY! });
 

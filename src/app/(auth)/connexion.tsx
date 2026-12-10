@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { appleDisponible, connexionAvecApple } from '@/lib/auth';
-import { lierCompte } from '@/lib/purchases';
+import { PAYWALL_COMPTE } from '@/lib/acces';
+import { estAbonne, lierCompte } from '@/lib/purchases';
 import { programmeActif } from '@/lib/seances';
 import { supabase } from '@/lib/supabase';
 
@@ -55,7 +56,11 @@ export default function ConnexionScreen() {
       setEtat('sans_programme');
       return;
     }
-    router.replace('/(tabs)');
+
+    // Un compte sans abonnement n'entre pas dans les onglets. RevenueCat
+    // injoignable : on laisse passer, comme la garde de lancement.
+    const abonne = await estAbonne().catch(() => true);
+    router.replace(abonne ? '/(tabs)' : PAYWALL_COMPTE);
   };
 
   const soumettre = async () => {

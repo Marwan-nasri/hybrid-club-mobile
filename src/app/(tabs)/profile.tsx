@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Sheet } from '@/components/ui/Sheet';
 import { DesignColors } from '@/constants/theme';
+import { PAYWALL_COMPTE, sessionOuverte } from '@/lib/acces';
 import { deconnecter, supprimerCompte } from '@/lib/compte';
 import { chargerProfil, formatPoids, majPreferences } from '@/lib/profil';
 import { OBJECTIF, nomBloc } from '@/lib/libelles';
@@ -143,6 +144,11 @@ function CarteAbonnement({ statut }: { statut: StatutAbonnement | 'indisponible'
     : statut === 'indisponible' ? { titre: 'Abonnement', detail: 'Statut indisponible hors ligne' }
     : libelleAbonnement(statut);
 
+  // Rien à gérer chez Apple sans abonnement en cours : l'action accent de
+  // l'écran devient « S'abonner », à la même place — jamais les deux.
+  const sansAcces =
+    statut !== null && statut !== 'indisponible' && (statut.etat === 'aucun' || statut.etat === 'expire');
+
   return (
     <Card className="mt-4 !border-accent">
       <Text className="text-xl font-semibold text-text-primary">{contenu.titre}</Text>
@@ -151,10 +157,14 @@ function CarteAbonnement({ statut }: { statut: StatutAbonnement | 'indisponible'
       ) : null}
 
       <Pressable
-        accessibilityRole="link"
-        onPress={() => Linking.openURL(URL_ABONNEMENTS)}
+        accessibilityRole={sansAcces ? 'button' : 'link'}
+        onPress={() =>
+          sansAcces ? router.push(PAYWALL_COMPTE) : Linking.openURL(URL_ABONNEMENTS)
+        }
         className="mt-3 min-h-14 justify-center active:opacity-80">
-        <Text className="text-base font-semibold text-accent">Gérer mon abonnement</Text>
+        <Text className="text-base font-semibold text-accent">
+          {sansAcces ? "S'abonner" : 'Gérer mon abonnement'}
+        </Text>
       </Pressable>
     </Card>
   );
@@ -216,7 +226,11 @@ export default function ProfilScreen() {
       setProfil(p);
       setBloc(b);
     } catch {
-      setErreur(true);
+      // Sans session, ce n'est pas une panne : renvoyer à l'accueil plutôt
+      // qu'afficher « Profil indisponible » (rejet App Review 2.1a).
+      if (await sessionOuverte()) setErreur(true);
+      else router.replace('/accroche');
+      return;
     }
 
     // La garde de rendu ne dépend que de `profil` et `bloc` : l'écran est déjà
@@ -251,10 +265,8 @@ export default function ProfilScreen() {
     [profil],
   );
 
-  const sortir = useCallback(async () => {
-    await deconnecter();
-    router.replace('/accroche');
-  }, []);
+  // La navigation vers l'accroche suit le `SIGNED_OUT`, dans `_layout.tsx`.
+  const sortir = useCallback(() => deconnecter(), []);
 
   /**
    * Seconde confirmation, après la feuille : l'alerte native porte le rouge
@@ -275,7 +287,6 @@ export default function ProfilScreen() {
             setEchecSuppression(null);
             try {
               await supprimerCompte();
-              router.replace('/accroche');
             } catch {
               // La feuille reste ouverte et l'utilisateur reste connecté :
               // rien n'a été purgé, il peut réessayer.

@@ -7,9 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { StatBlock } from '@/components/ui/StatBlock';
 import { jourIso } from '@/lib/calendrier';
-import { estComplet, lireProfil } from '@/lib/profilOnboarding';
 import { chargerSemaine, LIBELLE_TYPE } from '@/lib/seances';
-import { supabase } from '@/lib/supabase';
 
 import type { EtatSemaine, Seance } from '@/lib/seances';
 
@@ -181,14 +179,16 @@ function LigneSemaine({ seances, jour }: { seances: Seance[]; jour: number }) {
   );
 }
 
-function Repli({ titre, message, action }: { titre: string; message: string; action?: () => void }) {
+type ActionRepli = { label: string; onPress: () => void };
+
+function Repli({ titre, message, action }: { titre: string; message: string; action?: ActionRepli }) {
   return (
     <View className="flex-1 justify-center px-5">
       <Text className="text-3xl font-bold text-text-primary">{titre}</Text>
       <Text className="mt-3 text-base text-text-secondary">{message}</Text>
       {action ? (
         <View className="mt-6">
-          <Button label="Réessayer" variant="secondary" onPress={action} />
+          <Button label={action.label} variant="secondary" onPress={action.onPress} />
         </View>
       ) : null}
     </View>
@@ -235,16 +235,10 @@ export default function AujourdhuiScreen() {
     }
   }, [date]);
 
-  // Un profil d'onboarding encore en attente alors qu'une session existe
-  // signifie que l'insertion n'est jamais allée au bout — app tuée pendant le
-  // chargement, typiquement. On repart sur l'écran qui sait la reprendre plutôt
-  // que d'afficher un accueil qui ment sur l'état du compte.
+  // L'insertion interrompue (profil d'onboarding encore en attente) est
+  // traitée par la garde de `_layout.tsx`, avant que cet écran soit visible.
   useEffect(() => {
-    (async () => {
-      const [{ data }, profil] = await Promise.all([supabase.auth.getSession(), lireProfil()]);
-      if (data.session && estComplet(profil)) router.replace('/creer-compte');
-      else charger();
-    })();
+    charger();
   }, [charger]);
 
   return (
@@ -254,7 +248,7 @@ export default function AujourdhuiScreen() {
           <Repli
             titre="Programme indisponible"
             message="Impossible de récupérer ta semaine. Vérifie ta connexion."
-            action={charger}
+            action={{ label: 'Réessayer', onPress: charger }}
           />
         ) : etat === null ? (
           <View className="flex-1 items-center justify-center">
@@ -264,6 +258,7 @@ export default function AujourdhuiScreen() {
           <Repli
             titre="Aucun programme actif"
             message="Ton programme n’a pas été enregistré. Reprends l’onboarding pour le régénérer."
+            action={{ label: 'Refaire le questionnaire', onPress: () => router.replace('/accroche') }}
           />
         ) : etat.statut === 'termine' ? (
           <Repli
