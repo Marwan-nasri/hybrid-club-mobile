@@ -48,6 +48,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "2347cb77-c641-49e0-bdaf-4d55663c12e4"
+      }
+    },
+    "owner": "marwan-project"
   }
 }
