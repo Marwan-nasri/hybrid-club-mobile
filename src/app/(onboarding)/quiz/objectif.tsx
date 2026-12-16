@@ -25,7 +25,7 @@ const OPTIONS: Option<GoalType>[] = [
 ];
 
 export default function ObjectifScreen() {
-  const { position, total, suivant } = useEtapeQuiz();
+  const { profil, position, total, suivant } = useEtapeQuiz();
 
   return (
     <EcranQuestion
@@ -33,7 +33,10 @@ export default function ObjectifScreen() {
       position={position}
       total={total}
       legende="Une réponse suffit — on passe à la suite automatiquement.">
-      <ChoixSimple options={OPTIONS} onSelect={(objectif) => suivant({ objectif })} />
+      <ChoixSimple
+        options={OPTIONS}
+        valeurActuelle={profil?.objectif ?? undefined}
+        onSelect={(objectif) => suivant({ objectif })} />
     </EcranQuestion>
   );
 }

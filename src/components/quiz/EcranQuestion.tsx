@@ -38,9 +38,8 @@ export function EcranQuestion({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Revenir à la question précédente"
-            hitSlop={16}
             onPress={() => router.back()}
-            className="h-12 w-6 justify-center active:opacity-60">
+            className="-ml-3 h-12 w-12 items-center justify-center active:opacity-60">
             <Text className="text-2xl text-text-secondary">‹</Text>
           </Pressable>
 

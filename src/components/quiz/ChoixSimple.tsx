@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/Card';
@@ -14,6 +15,8 @@ export type Option<T> = {
 type ChoixSimpleProps<T> = {
   options: Option<T>[];
   onSelect: (valeur: T) => void;
+  /** La réponse déjà donnée, affichée sélectionnée quand on revient sur la question. */
+  valeurActuelle?: T;
 };
 
 /**
@@ -23,8 +26,14 @@ type ChoixSimpleProps<T> = {
 export function ChoixSimple<T extends string | number>({
   options,
   onSelect,
+  valeurActuelle,
 }: ChoixSimpleProps<T>) {
   const [choix, setChoix] = useState<T | null>(null);
+
+  // L'écran reste monté sous la pile : sans ce reset, revenir dessus trouvait
+  // `choix` encore posé et le garde ci-dessous bloquait tous les taps.
+  useFocusEffect(useCallback(() => setChoix(null), []));
+  const selection = choix ?? valeurActuelle;
 
   const choisir = (valeur: T) => {
     // Deuxième tap pendant la transition : la navigation est déjà lancée,
@@ -42,7 +51,7 @@ export function ChoixSimple<T extends string | number>({
         <Card
           key={String(o.valeur)}
           onPress={() => choisir(o.valeur)}
-          className={`min-h-14 justify-center ${choix === o.valeur ? '!border-accent' : ''}`}>
+          className={`min-h-14 justify-center ${selection === o.valeur ? '!border-accent' : ''}`}>
           <Text className="text-base font-semibold text-text-primary">{o.titre}</Text>
           {o.description ? (
             <Text className="mt-1 text-sm text-text-secondary">{o.description}</Text>

@@ -27,7 +27,7 @@ const OPTIONS: Option<EquipmentType>[] = [
 ];
 
 export default function EquipementScreen() {
-  const { position, total, suivant } = useEtapeQuiz();
+  const { profil, position, total, suivant } = useEtapeQuiz();
 
   return (
     <EcranQuestion
@@ -36,7 +36,10 @@ export default function EquipementScreen() {
       position={position}
       total={total}
       legende="Une réponse suffit — on passe à la suite automatiquement.">
-      <ChoixSimple options={OPTIONS} onSelect={(equipement) => suivant({ equipement })} />
+      <ChoixSimple
+        options={OPTIONS}
+        valeurActuelle={profil?.equipement ?? undefined}
+        onSelect={(equipement) => suivant({ equipement })} />
     </EcranQuestion>
   );
 }

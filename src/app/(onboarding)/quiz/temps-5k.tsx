@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { EcranQuestion } from '@/components/quiz/EcranQuestion';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { useEtapeQuiz } from '@/lib/quiz';
+import { useEtapeQuiz, usePreremplir } from '@/lib/quiz';
 
 /** Un 5 km se court entre ces bornes ; au-delà, c'est une faute de frappe. */
 const MIN_SEC = 12 * 60;
@@ -16,9 +16,15 @@ const entier = (saisie: string): number | null => {
 };
 
 export default function Temps5kScreen() {
-  const { position, total, suivant } = useEtapeQuiz();
+  const { profil, position, total, suivant } = useEtapeQuiz();
   const [minutes, setMinutes] = useState('');
   const [secondes, setSecondes] = useState('');
+
+  usePreremplir(profil, (p) => {
+    if (p.temps_5k_sec == null) return;
+    setMinutes(String(Math.floor(p.temps_5k_sec / 60)));
+    setSecondes(String(p.temps_5k_sec % 60).padStart(2, '0'));
+  });
 
   const min = entier(minutes);
   const sec = entier(secondes) ?? 0;

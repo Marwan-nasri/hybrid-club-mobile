@@ -4,7 +4,8 @@ import { Text, View } from 'react-native';
 import { EcranQuestion } from '@/components/quiz/EcranQuestion';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { useEtapeQuiz } from '@/lib/quiz';
+import { dateIso, erreurNaissance, masqueDate, saisieDepuisIso } from '@/lib/dateNaissance';
+import { useEtapeQuiz, usePreremplir } from '@/lib/quiz';
 
 const BORNES = { poids: [30, 250], taille: [120, 230] } as const;
 
@@ -16,31 +17,28 @@ const nombre = (saisie: string): number | null => {
 const dansBornes = (n: number | null, [bas, haut]: readonly [number, number]) =>
   n === null || (n >= bas && n <= haut);
 
-/** « 14/03/1991 » → « 1991-03-14 », comme la colonne `profiles.date_naissance`. */
-const dateIso = (saisie: string): string | null => {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(saisie.trim());
-  if (!m) return null;
-  const [, jour, mois, annee] = m;
-  const iso = `${annee}-${mois}-${jour}`;
-  // Date rejette « 2000-02-31 » : inutile de recompter les jours du mois.
-  return Number.isNaN(new Date(iso).getTime()) ? null : iso;
-};
-
 export default function ToiScreen() {
-  const { position, total, suivant } = useEtapeQuiz();
+  const { profil, position, total, suivant } = useEtapeQuiz();
   const [prenom, setPrenom] = useState('');
   const [poids, setPoids] = useState('');
   const [taille, setTaille] = useState('');
   const [naissance, setNaissance] = useState('');
 
+  usePreremplir(profil, (p) => {
+    setPrenom(p.prenom ?? '');
+    setPoids(p.poids_kg != null ? String(p.poids_kg).replace('.', ',') : '');
+    setTaille(p.taille_cm != null ? String(p.taille_cm) : '');
+    setNaissance(p.date_naissance ? saisieDepuisIso(p.date_naissance) : '');
+  });
+
   const poidsKg = nombre(poids);
   const tailleCm = nombre(taille);
   const dateSaisie = naissance.trim() !== '';
+  const erreurDate = erreurNaissance(naissance, new Date());
+  const mesuresInvalides =
+    !dansBornes(poidsKg, BORNES.poids) || !dansBornes(tailleCm, BORNES.taille);
 
-  const invalide =
-    !dansBornes(poidsKg, BORNES.poids) ||
-    !dansBornes(tailleCm, BORNES.taille) ||
-    (dateSaisie && dateIso(naissance) === null);
+  const invalide = mesuresInvalides || erreurDate !== null;
 
   return (
     <EcranQuestion
@@ -73,17 +71,22 @@ export default function ToiScreen() {
         <Input
           label="Date de naissance"
           value={naissance}
-          onChangeText={setNaissance}
+          // Le pavé numérique n'a pas de « / » : on tape 14031991, les barres
+          // sont posées à la frappe.
+          onChangeText={(v) => setNaissance(masqueDate(v))}
           keyboardType="number-pad"
           placeholder="14/03/1991"
         />
       </View>
 
-      {invalide ? (
+      {mesuresInvalides ? (
         <Text className="mt-3 text-sm text-text-secondary">
           Vérifie ce que tu as saisi : poids entre {BORNES.poids[0]} et {BORNES.poids[1]} kg,
-          taille entre {BORNES.taille[0]} et {BORNES.taille[1]} cm, date au format JJ/MM/AAAA.
+          taille entre {BORNES.taille[0]} et {BORNES.taille[1]} cm.
         </Text>
+      ) : null}
+      {erreurDate ? (
+        <Text className="mt-3 text-sm text-text-secondary">{erreurDate}</Text>
       ) : null}
 
       <View className="mt-8 gap-3">

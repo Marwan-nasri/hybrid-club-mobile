@@ -36,6 +36,12 @@ export type ProfilOnboarding = GeneratorProfile & {
   taille_cm: number | null;
   /** ISO `YYYY-MM-DD`, comme la colonne `profiles.date_naissance`. */
   date_naissance: string | null;
+  /**
+   * Les chips cochées à l'écran limitations (« épaule droite »), pour les
+   * recocher au retour : `limitations` fusionne droite et gauche. Affichage
+   * seulement — `creer_programme` ignore cette clé.
+   */
+  limitations_ecran?: string[];
 };
 
 export type ProfilPartiel = Partial<ProfilOnboarding>;

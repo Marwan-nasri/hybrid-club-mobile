@@ -7,7 +7,7 @@ import type { TextStyle } from 'react-native';
 import { EcranQuestion } from '@/components/quiz/EcranQuestion';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { useEtapeQuiz } from '@/lib/quiz';
+import { useEtapeQuiz, usePreremplir } from '@/lib/quiz';
 
 type CleLift = 'squat_1rm' | 'bench_1rm' | 'deadlift_1rm';
 
@@ -61,9 +61,17 @@ const nombre = (saisie: string): number | null => {
 const texte = (n: number) => String(n).replace('.', ',');
 
 export default function BenchmarksScreen() {
-  const { position, total, suivant } = useEtapeQuiz();
+  const { profil, position, total, suivant } = useEtapeQuiz();
   const [valeurs, setValeurs] = useState(VIDE);
   const [actif, setActif] = useState<CleLift>('squat_1rm');
+
+  usePreremplir(profil, (p) =>
+    setValeurs({
+      squat_1rm: p.squat_1rm != null ? texte(p.squat_1rm) : '',
+      bench_1rm: p.bench_1rm != null ? texte(p.bench_1rm) : '',
+      deadlift_1rm: p.deadlift_1rm != null ? texte(p.deadlift_1rm) : '',
+    }),
+  );
 
   const ajuster = (pas: number) => {
     Haptics.selectionAsync();

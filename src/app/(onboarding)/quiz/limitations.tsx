@@ -5,7 +5,7 @@ import { EcranQuestion } from '@/components/quiz/EcranQuestion';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { apercuSubstitutions } from '@/lib/programme';
-import { useEtapeQuiz } from '@/lib/quiz';
+import { useEtapeQuiz, usePreremplir } from '@/lib/quiz';
 
 import type { BodyZone } from '@/lib/programGenerator';
 
@@ -36,6 +36,13 @@ const APERCU_MAX = 3;
 export default function LimitationsScreen() {
   const { profil, position, total, suivant } = useEtapeQuiz();
   const [choisis, setChoisis] = useState<string[]>([]);
+
+  usePreremplir(profil, (p) => {
+    if (p.limitations_ecran) setChoisis(p.limitations_ecran);
+    // Profil d'une version sans `limitations_ecran` : « Aucune » se déduit,
+    // pas le côté d'une épaule ou d'un genou.
+    else if (p.limitations?.length === 0) setChoisis(['aucune']);
+  });
 
   // « Aucune » et une zone déclarée s'excluent : cocher l'un décoche l'autre.
   const basculer = (id: string) =>
@@ -134,7 +141,7 @@ export default function LimitationsScreen() {
         <Button
           label="Continuer"
           disabled={choisis.length === 0}
-          onPress={() => suivant({ limitations: zones })}
+          onPress={() => suivant({ limitations: zones, limitations_ecran: choisis })}
         />
       </View>
     </EcranQuestion>

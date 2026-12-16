@@ -15,7 +15,7 @@ const OPTIONS: Option<number>[] = [2, 3, 4, 5, 6].map((n) => ({
 }));
 
 export default function JoursScreen() {
-  const { position, total, suivant } = useEtapeQuiz();
+  const { profil, position, total, suivant } = useEtapeQuiz();
 
   return (
     <EcranQuestion
@@ -24,7 +24,10 @@ export default function JoursScreen() {
       position={position}
       total={total}
       legende="Une réponse suffit — on passe à la suite automatiquement.">
-      <ChoixSimple options={OPTIONS} onSelect={(jours_dispo) => suivant({ jours_dispo })} />
+      <ChoixSimple
+        options={OPTIONS}
+        valeurActuelle={profil?.jours_dispo ?? undefined}
+        onSelect={(jours_dispo) => suivant({ jours_dispo })} />
     </EcranQuestion>
   );
 }

@@ -1,5 +1,5 @@
 import { router, usePathname } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { lireProfil, majProfil } from './profilOnboarding';
 
@@ -42,6 +42,23 @@ const APRES_LE_QUIZ: Href = '/reveal';
 
 const applicables = (profil: ProfilPartiel) =>
   ETAPES.filter((e) => !e.requise || e.requise(profil));
+
+/**
+ * Préremplit les champs d'un écran à saisie avec les réponses déjà données,
+ * une seule fois, dès que le profil est lu. Un écran revenu au premier plan
+ * garde ses propres champs (il est resté monté) : on ne les écrase jamais.
+ */
+export function usePreremplir(
+  profil: ProfilPartiel | null,
+  remplir: (profil: ProfilPartiel) => void,
+) {
+  const fait = useRef(false);
+  useEffect(() => {
+    if (!profil || fait.current) return;
+    fait.current = true;
+    remplir(profil);
+  }, [profil, remplir]);
+}
 
 export function useEtapeQuiz() {
   const chemin = usePathname();

@@ -1,3 +1,4 @@
+import { age } from './dateNaissance';
 import { supabase } from './supabase';
 
 import type { GoalType } from './programGenerator';
@@ -30,19 +31,6 @@ type LigneProfil = {
   unite_poids: string | null;
   notifications_actives: boolean | null;
 };
-
-/**
- * L'âge révolu. `date_naissance` est une colonne `date` : on la découpe plutôt
- * que de la passer à `new Date`, qui la lirait en UTC et pourrait retirer un
- * an la veille d'un anniversaire à l'ouest de Greenwich.
- */
-function age(dateNaissance: string, aujourdhui: Date): number {
-  const [a, m, j] = dateNaissance.split('-').map(Number);
-  let ans = aujourdhui.getFullYear() - a;
-  const moisEcoule = aujourdhui.getMonth() + 1 - m;
-  if (moisEcoule < 0 || (moisEcoule === 0 && aujourdhui.getDate() < j)) ans--;
-  return ans;
-}
 
 /**
  * Le poids dans l'unité choisie.

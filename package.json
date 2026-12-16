@@ -52,7 +52,8 @@
     "test:insertion": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-insertion-programme.ts",
     "test:progression": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-progression.ts",
     "test:calendrier": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-calendrier.ts",
-    "test:seance-offline": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-seance-offline.ts"
+    "test:seance-offline": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-seance-offline.ts",
+    "test:date-naissance": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-date-naissance.ts"
   },
   "private": true
 }

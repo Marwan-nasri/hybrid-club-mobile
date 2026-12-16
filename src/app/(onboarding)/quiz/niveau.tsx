@@ -31,7 +31,7 @@ const OPTIONS: Option<LevelType>[] = [
 ];
 
 export default function NiveauScreen() {
-  const { position, total, suivant } = useEtapeQuiz();
+  const { profil, position, total, suivant } = useEtapeQuiz();
 
   return (
     <EcranQuestion
@@ -39,7 +39,10 @@ export default function NiveauScreen() {
       position={position}
       total={total}
       legende="Une réponse suffit — on passe à la suite automatiquement.">
-      <ChoixSimple options={OPTIONS} onSelect={(niveau) => suivant({ niveau })} />
+      <ChoixSimple
+        options={OPTIONS}
+        valeurActuelle={profil?.niveau ?? undefined}
+        onSelect={(niveau) => suivant({ niveau })} />
     </EcranQuestion>
   );
 }
